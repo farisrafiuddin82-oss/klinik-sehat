@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klinik Sehat Selaras</title>
+<meta name="description" content="Klinik keluarga dengan jadwal dokter, kalkulator kesehatan, pelacak harian, dan janji temu lewat WhatsApp.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky nav + theme toggle, hero with vitals, layanan, dokter, cek mandiri (tabs), pelacak harian, janji temu, artikel, IGD, FAQ, kontak */
+:root {
+  --bg: #f4f9f7;
+  --surface: #ffffff;
+  --ink: #0f2a2b;
+  --muted: #4a6466;
+  --line: #d5e4e0;
+  --primary: #0d6b69;
+  --primary-ink: #ffffff;
+  --tint: #dcefea;
+  --accent: #d9482b;
+  --good: #1f8a4c;
+  --warn: #b7791f;
+  --bad: #c0392b;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1c1d; --surface: #112628; --ink: #e6f2ef; --muted: #9db8b4; --line: #23403f;
+    --primary: #4fc3bd; --primary-ink: #062322; --tint: #123537; --accent: #ff7a5c;
+    --good: #5fd08a; --warn: #e6b04f; --bad: #ff8a78; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1c1d; --surface: #112628; --ink: #e6f2ef; --muted: #9db8b4; --line: #23403f;
+  --primary: #4fc3bd; --primary-ink: #062322; --tint: #123537; --accent: #ff7a5c;
+  --good: #5fd08a; --warn: #e6b04f; --bad: #ff8a78; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.6; }
+body.lock { overflow: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+button { font-family: inherit; }
+.wrap { max-width: 1120px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+section { padding-block: 4rem; scroll-margin-top: 110px; }
+.sec-head { max-width: 62ch; margin-bottom: 2rem; }
+.sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); letter-spacing: -.01em; }
+.sec-head p { margin-top: .75rem; color: var(--muted); }
+.tint { background: var(--tint); }
+.small { font-size: .88rem; color: var(--muted); }
+.pill { display: inline-block; font-size: .75rem; font-weight: 600; padding: .15rem .6rem; border-radius: 99px; border: 1.5px solid currentColor; }
+.pill.good { color: var(--good); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); } .pill.mute { color: var(--muted); }
+
+/* Nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; }
+.brand-mark svg { width: 18px; height: 18px; display: block; }
+.nav nav { order: 3; width: 100%; overflow-x: auto; }
+.nav ul { list-style: none; display: flex; gap: 4px 20px; margin: 0; padding: 0 0 2px; white-space: nowrap; }
+.nav ul a { text-decoration: none; font-weight: 500; color: var(--muted); font-size: .93rem; padding-block: 4px; display: inline-block; }
+.nav ul a:hover { color: var(--primary); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.icon-btn:hover { border-color: var(--primary); }
+.icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.status { font-size: .82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.status i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.status.open i { background: var(--good); }
+@media (min-width: 900px) {
+  .nav nav { order: 0; width: auto; overflow: visible; }
+  .nav .wrap { flex-wrap: nowrap; }
+  .brand { order: -1; }
+}
+
+/* Buttons + forms */
+.btn { display: inline-block; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; padding: .8rem 1.4rem; border-radius: 10px; border: 2px solid var(--primary); background: var(--primary); color: var(--primary-ink); }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--primary); }
+.btn.sm { padding: .45rem .9rem; font-size: .9rem; }
+.linkbtn { font: inherit; font-size: .9rem; color: var(--primary); background: none; border: none; cursor: pointer; text-decoration: underline; padding: 4px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fields .full { grid-column: 1 / -1; }
+.field { min-width: 0; }
+.field label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .3rem; }
+.field input, .field select, .field textarea { width: 100%; font: inherit; font-variant-numeric: tabular-nums; padding: .65rem .8rem; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); }
+.field textarea { resize: vertical; min-height: 72px; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--tint); }
+.err { color: var(--bad); font-size: .9rem; margin-top: .8rem; }
+.ok { color: var(--good); font-size: .9rem; margin-top: .8rem; }
+
+/* Hero */
+.hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 7.5rem); padding-bottom: 3.5rem; background: linear-gradient(160deg, var(--tint) 0%, var(--bg) 70%); }
+.hero .wrap { display: grid; gap: 2.5rem; grid-template-columns: 1.3fr 1fr; align-items: center; }
+.hero .wrap > * { min-width: 0; }
+.eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 1rem; }
+.hero h1 { font-size: clamp(2.2rem, 5.2vw, 3.8rem); font-weight: 700; letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .lead { margin-top: 1.25rem; font-size: 1.125rem; color: var(--muted); max-width: 54ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 2rem; }
+.vitals { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; }
+.vitals h2 { font-size: 1rem; color: var(--muted); font-family: var(--font-body); font-weight: 600; margin-bottom: .5rem; }
+.ecg { width: 100%; height: 64px; display: block; }
+.ecg path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.vitals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: .75rem; }
+.vitals-grid div { border-top: 1px solid var(--line); padding-top: .6rem; }
+.vitals-grid b { display: block; font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.vitals-grid span { font-size: .78rem; color: var(--muted); }
+.vitals small { display: block; margin-top: .9rem; color: var(--muted); font-size: .78rem; }
+
+/* Layanan */
+.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.service { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem; min-width: 0; }
+.ico { width: 42px; height: 42px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; margin-bottom: 1rem; }
+.ico svg { width: 22px; height: 22px; stroke: var(--primary); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.service h3 { font-size: 1.15rem; margin-bottom: .4rem; }
+.service p { color: var(--muted); font-size: .95rem; }
+
+/* Dokter */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: .9rem; font-weight: 500; padding: .4rem .95rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--primary); }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 1.25rem; }
+.doc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.doc-top { display: flex; gap: 12px; align-items: center; }
+.avatar { width: 72px; height: 72px; border-radius: 16px; background: var(--tint); overflow: hidden; flex: none; border: 1px solid var(--line); }
+.avatar svg, .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.doc h3 { font-size: 1.05rem; }
+.doc .spec { color: var(--primary); font-size: .85rem; font-weight: 600; }
+.doc .meta { color: var(--muted); font-size: .9rem; }
+.doc .btn { margin-top: auto; align-self: flex-start; }
+.empty { color: var(--muted); padding: 1.5rem 0; }
+
+/* Panels + tabs */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; min-width: 0; }
+.panel h3 { font-size: 1.3rem; margin-bottom: .35rem; }
+.panel .sub { color: var(--muted); font-size: .95rem; margin-bottom: 1.1rem; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 1.4rem; }
+.tab { font: inherit; font-weight: 600; font-size: .95rem; padding: .7rem 1rem; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+.calc h3 { font-size: 1.3rem; margin-bottom: .35rem; }
+.out-num { font-family: var(--font-display); font-size: 3rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.out-cat { display: inline-block; margin-left: .6rem; font-weight: 600; vertical-align: middle; }
+.out-cat.good { color: var(--good); } .out-cat.warn { color: var(--warn); } .out-cat.bad { color: var(--bad); }
+.scale { position: relative; margin-top: 1.4rem; }
+.scale-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.scale-bar i { display: block; height: 100%; }
+.s1 { width: 15%; background: var(--bad); } .s2 { width: 7.5%; background: var(--warn); }
+.s3 { width: 32.5%; background: var(--good); } .s4 { width: 10%; background: var(--warn); } .s5 { width: 35%; background: var(--bad); }
+.marker { position: absolute; top: -6px; width: 4px; height: 24px; border-radius: 2px; background: var(--ink); transform: translateX(-2px); transition: left .25s ease; }
+.scale-labels { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: .5rem; font-variant-numeric: tabular-nums; }
+.note { margin-top: 1rem; color: var(--muted); font-size: .92rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; }
+.stat { border-top: 2px solid var(--line); padding-top: .6rem; min-width: 0; }
+.stat b { display: block; font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .8rem; color: var(--muted); }
+.stat.hl { border-top-color: var(--primary); }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 1rem; }
+.time { border: 1.5px solid var(--line); border-radius: 12px; padding: .7rem .9rem; }
+.time b { display: block; font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.time span { font-size: .8rem; color: var(--muted); }
+.time.best { border-color: var(--primary); background: var(--tint); }
+.bp-grid { display: grid; gap: 6px; margin-top: 1.2rem; font-size: .88rem; }
+.bp-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--line); }
+.bp-row i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.bp-row.on { color: var(--ink); font-weight: 600; }
+.zones { display: grid; gap: 10px; margin-top: 1rem; }
+.zone { border-left: 4px solid var(--primary); padding: .4rem 0 .4rem .9rem; }
+.zone.hard { border-left-color: var(--accent); }
+.zone b { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+/* Pelacak */
+.track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.glasses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.glass { aspect-ratio: 3/4; max-width: 100%; border-radius: 6px 6px 14px 14px; border: 2px solid var(--primary); background: transparent; cursor: pointer; position: relative; overflow: hidden; padding: 0; }
+.glass::after { content: ""; position: absolute; inset: auto 0 0 0; height: 0; background: var(--primary); transition: height .25s ease; }
+.glass[aria-pressed="true"]::after { height: 82%; }
+.glass span { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; font-size: .8rem; font-weight: 600; color: var(--ink); }
+.glass[aria-pressed="true"] span { color: var(--primary-ink); }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: .6rem; }
+.bar i { display: block; height: 100%; background: var(--primary); transition: width .25s ease; }
+.total { margin-top: 1.1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.total b { font-family: var(--font-display); font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.checks { display: grid; gap: 4px; }
+.check { display: flex; gap: 12px; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--primary); flex: none; }
+.check.done span { color: var(--muted); text-decoration: line-through; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 1.1rem; align-items: end; }
+.week div { text-align: center; font-size: .72rem; color: var(--muted); }
+.week .col { height: 44px; background: var(--line); border-radius: 4px; position: relative; overflow: hidden; margin-bottom: 4px; }
+.week .col i { position: absolute; inset: auto 0 0 0; background: var(--primary); display: block; }
+.week .today { color: var(--ink); font-weight: 700; }
+.med-form { display: grid; grid-template-columns: 1fr 1fr 110px auto; gap: 8px; align-items: end; }
+.med-form .btn { padding-block: .65rem; }
+.meds { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; }
+.med { display: flex; align-items: center; gap: 12px; padding: .6rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.med input { width: 20px; height: 20px; accent-color: var(--primary); flex: none; }
+.med .t { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.4rem; }
+.med .n { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.med .n small { display: block; color: var(--muted); }
+.med.taken .n { color: var(--muted); text-decoration: line-through; }
+
+/* Janji temu */
+.visit-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.appts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 10px; }
+.appt { border: 1.5px solid var(--line); border-radius: 12px; padding: .8rem 1rem; display: grid; gap: 2px; }
+.appt b { font-family: var(--font-display); }
+.appt .row { display: flex; gap: 8px; margin-top: .5rem; flex-wrap: wrap; }
+
+/* Artikel */
+.search { max-width: 420px; margin-bottom: 1rem; }
+.arts { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 1.25rem; }
+.art { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.3rem; display: flex; flex-direction: column; gap: .6rem; text-align: left; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+.art:hover { border-color: var(--primary); }
+.art .cat { font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--primary); }
+.art h3 { font-size: 1.15rem; }
+.art p { color: var(--muted); font-size: .93rem; }
+.art .rt { margin-top: auto; font-size: .82rem; color: var(--muted); }
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(5, 20, 20, .62); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal-card { background: var(--surface); width: 100%; max-width: 660px; max-height: 100%; overflow: auto; border-radius: 16px; padding: 1.75rem; position: relative; }
+.modal-card h2 { font-size: 1.7rem; margin: .4rem 2.5rem .9rem 0; }
+.modal-card p { margin-bottom: .9rem; }
+.modal-card ul { margin: 0 0 .9rem; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.modal-card .close { position: absolute; top: 12px; right: 12px; }
+.modal-card .src { color: var(--muted); font-size: .82rem; border-top: 1px solid var(--line); padding-top: .8rem; margin-top: 1rem; }
+
+/* IGD */
+.igd { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.igd div { padding: 1.2rem 1.25rem 1.2rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.igd h3 { font-size: 1.05rem; margin-bottom: .3rem; color: var(--accent); }
+.igd p { color: var(--muted); font-size: .94rem; }
+.callout { margin-top: 1.5rem; padding: 1rem 1.2rem; border: 1.5px solid var(--accent); border-radius: 12px; display: flex; gap: 8px 24px; flex-wrap: wrap; align-items: baseline; }
+.callout b { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* FAQ */
+.faq { max-width: 780px; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; padding: 1rem 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--primary); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { padding-bottom: 1rem; color: var(--muted); }
+
+/* Kontak */
+.visit { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.visit > * { min-width: 0; }
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: .8rem; }
+.hours td { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.hours td:last-child { text-align: right; font-weight: 600; }
+.hours tr.closed td:last-child { color: var(--muted); font-weight: 500; }
+.contact-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: .7rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.contact-line span { overflow-wrap: anywhere; }
+.copy { font: inherit; font-size: .85rem; font-weight: 600; color: var(--primary); background: var(--tint); border: none; border-radius: 8px; padding: .35rem .75rem; cursor: pointer; }
+
+footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--muted); font-size: .85rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: .7rem 1.1rem; border-radius: 10px; font-size: .92rem; max-width: calc(100% - 32px); }
+
+.acct-btn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.acct-btn img { width: 22px; height: 22px; border-radius: 50%; display: block; }
+.acct-head { display: flex; gap: 14px; align-items: center; margin-bottom: 1rem; }
+.acct-head img { width: 48px; height: 48px; border-radius: 50%; display: block; }
+.acct-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.acct-form .fields { margin: 1rem 0; }
+@media (max-width: 560px) { #navStatus { display: none; } }
+@media (max-width: 820px) {
+  .hero .wrap, .calc, .visit, .visit-grid { grid-template-columns: 1fr; }
+  section { padding-block: 3rem; }
+  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 7rem); }
+  .med-form { grid-template-columns: 1fr 100px; }
+  .med-form .field:first-child { grid-column: 1 / -1; }
+  .med-form .btn { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marker, .glass::after, .bar i { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#atas">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      Sehat Selaras
+    </a>
+    <nav aria-label="Navigasi utama">
+      <ul>
+        <li><a href="#layanan">Layanan</a></li>
+        <li><a href="#dokter">Dokter</a></li>
+        <li><a href="#cek">Cek Mandiri</a></li>
+        <li><a href="#pelacak">Pelacak Harian</a></li>
+        <li><a href="#janji">Janji Temu</a></li>
+        <li><a href="#artikel">Artikel</a></li>
+        <li><a href="#igd">Darurat</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <span class="status" id="navStatus"><i></i><span>Memeriksa jam buka</span></span>
+      <button class="btn sm ghost acct-btn" id="loginBtn" type="button">Masuk</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="atas">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Klinik pratama keluarga</p>
+        <h1>Sehat itu dimulai dari <em>kebiasaan kecil</em> yang konsisten.</h1>
+        <p class="lead">Pemeriksaan umum, ibu dan anak, gigi, laboratorium, dan konsultasi gizi dalam satu klinik. Di situs ini Anda juga bisa menghitung IMT dan kebutuhan kalori, mencatat air minum dan obat, lalu merencanakan kunjungan.</p>
+        <div class="cta-row">
+          <a class="btn" href="#janji">Rencanakan kunjungan</a>
+          <a class="btn ghost" href="#cek">Cek kesehatan mandiri</a>
+        </div>
+      </div>
+      <aside class="vitals" aria-label="Rentang normal tanda vital orang dewasa">
+        <h2>Rentang normal orang dewasa saat istirahat</h2>
+        <svg class="ecg" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 36 H70 L82 36 L92 12 L104 56 L114 36 H150 L162 36 L172 8 L184 58 L194 36 H300"/>
+        </svg>
+        <div class="vitals-grid">
+          <div><b>60–100</b><span>denyut jantung per menit</span></div>
+          <div><b>&lt;120/80</b><span>tekanan darah mmHg</span></div>
+          <div><b>12–20</b><span>napas per menit</span></div>
+        </div>
+        <small>Angka acuan umum. Hasil pemeriksaan Anda dibaca dokter sesuai kondisi pribadi.</small>
+      </aside>
+    </div>
+  </div>
+
+  <section id="layanan">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Layanan untuk seluruh keluarga</h2>
+        <p>Dari keluhan sehari-hari sampai pemeriksaan berkala, semua ditangani tim yang sama sehingga riwayat Anda tidak terputus.</p>
+      </div>
+      <div class="services">
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-1"/><circle cx="18" cy="12" r="2"/></svg></div>
+          <h3>Pemeriksaan umum</h3>
+          <p>Demam, batuk, nyeri, tekanan darah, gula darah, dan surat keterangan sehat.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></div>
+          <h3>Ibu dan anak</h3>
+          <p>Pemeriksaan kehamilan, imunisasi dasar, dan pemantauan tumbuh kembang balita.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M7 4c-2 0-4 1.5-4 4 0 4 2 5 2 9 0 2 1 3 2 3s1.5-3 3-3 2 3 3 3 2-1 2-3c0-4 2-5 2-9 0-2.5-2-4-4-4-1.5 0-2.5 1-3 1S8.5 4 7 4z"/></svg></div>
+          <h3>Kesehatan gigi</h3>
+          <p>Pembersihan karang gigi, tambal, cabut, dan kontrol rutin enam bulan sekali.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/></svg></div>
+          <h3>Laboratorium</h3>
+          <p>Darah lengkap, gula darah, kolesterol, asam urat, dan urinalisis. Hasil dibahas bersama dokter.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21c-5 0-8-3.5-8-8 0-3 2-5 4-6 1.5-.8 3-.5 4 .5 1-1 2.5-1.3 4-.5 2 1 4 3 4 6 0 4.500-3 8-8 8z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg></div>
+          <h3>Konsultasi gizi</h3>
+          <p>Rencana makan untuk diabetes, hipertensi, berat badan, dan masa kehamilan.</p>
+        </article>
+        <article class="service">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M16 6l-9 9-3 5 5-3 9-9"/><path d="M12 8l4 4"/></svg></div>
+          <h3>Vaksinasi</h3>
+          <p>Imunisasi anak, vaksin influenza, hepatitis B, dan vaksin perjalanan sesuai anjuran dokter.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="dokter" class="tint">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tim dokter dan jadwal praktik</h2>
+        <p>Filter menurut layanan, lalu pilih "Buat janji" untuk langsung mengisi formulir kunjungan. Nama, jadwal, dan gambar di bawah adalah contoh data. Ilustrasi dapat diganti foto asli dokter.</p>
+      </div>
+      <div class="chips" id="docChips" role="group" aria-label="Filter layanan"></div>
+      <div class="docs" id="docs"></div>
+    </div>
+  </section>
+
+  <section id="cek">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Cek kesehatan mandiri</h2>
+        <p>Lima alat hitung untuk gambaran awal. Hasilnya bukan diagnosis. Bila ada keluhan, konsultasikan ke dokter.</p>
+      </div>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Alat cek mandiri">
+          <button class="tab" role="tab" id="t-bmi" aria-controls="p-bmi" aria-selected="true" type="button">IMT</button>
+          <button class="tab" role="tab" id="t-kal" aria-controls="p-kal" aria-selected="false" tabindex="-1" type="button">Kebutuhan kalori</button>
+          <button class="tab" role="tab" id="t-bp" aria-controls="p-bp" aria-selected="false" tabindex="-1" type="button">Tekanan darah</button>
+          <button class="tab" role="tab" id="t-tdr" aria-controls="p-tdr" aria-selected="false" tabindex="-1" type="button">Kalkulator tidur</button>
+          <button class="tab" role="tab" id="t-hr" aria-controls="p-hr" aria-selected="false" tabindex="-1" type="button">Zona detak jantung</button>
+        </div>
+
+        <!-- IMT -->
+        <div id="p-bmi" role="tabpanel" aria-labelledby="t-bmi" class="calc">
+          <div>
+            <h3>Indeks Massa Tubuh</h3>
+            <p class="sub">Kategori menurut Kementerian Kesehatan RI untuk orang dewasa.</p>
+            <div class="fields">
+              <div class="field"><label for="berat">Berat badan (kg)</label><input id="berat" type="number" inputmode="decimal" min="10" max="300" step="0.1" value="62"></div>
+              <div class="field"><label for="tinggi">Tinggi badan (cm)</label><input id="tinggi" type="number" inputmode="decimal" min="80" max="250" step="0.1" value="165"></div>
+            </div>
+          </div>
+          <div aria-live="polite">
+            <div><span class="out-num" id="bmiNum">—</span><span class="out-cat" id="bmiCat"></span></div>
+            <div class="scale">
+              <div class="scale-bar"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
+              <div class="marker" id="marker" style="left:0"></div>
+              <div class="scale-labels"><span>14</span><span>17</span><span>18,5</span><span>25</span><span>27</span><span>34+</span></div>
+            </div>
+            <p class="note" id="bmiNote"></p>
+            <p class="note" id="bmiIdeal"></p>
+            <p class="err" id="bmiErr" hidden>Isi berat 10–300 kg dan tinggi 80–250 cm.</p>
+          </div>
+        </div>
+
+        <!-- Kalori -->
+        <div id="p-kal" role="tabpanel" aria-labelledby="t-kal" class="calc" hidden>
+          <div>
+            <h3>Kebutuhan kalori harian</h3>
+            <p class="sub">Rumus Mifflin-St Jeor untuk orang dewasa, dikalikan faktor aktivitas.</p>
+            <div class="fields">
+              <div class="field"><label for="kSex">Jenis kelamin</label><select id="kSex"><option value="f">Perempuan</option><option value="m">Laki-laki</option></select></div>
+              <div class="field"><label for="kAge">Umur (tahun)</label><input id="kAge" type="number" inputmode="numeric" min="15" max="90" value="30"></div>
+              <div class="field"><label for="kW">Berat (kg)</label><input id="kW" type="number" inputmode="decimal" min="30" max="250" step="0.1" value="62"></div>
+              <div class="field"><label for="kH">Tinggi (cm)</label><input id="kH" type="number" inputmode="decimal" min="120" max="230" step="0.1" value="165"></div>
+              <div class="field full"><label for="kAct">Tingkat aktivitas</label>
+                <select id="kAct">
+                  <option value="1.2">Hampir tidak olahraga (kerja duduk)</option>
+                  <option value="1.375" selected>Ringan (olahraga 1–3 kali seminggu)</option>
+                  <option value="1.55">Sedang (olahraga 3–5 kali seminggu)</option>
+                  <option value="1.725">Berat (olahraga 6–7 kali seminggu)</option>
+                  <option value="1.9">Sangat berat (kerja fisik dan latihan harian)</option>
+                </select>
+              </div>
+              <div class="field full"><label for="kGoal">Tujuan</label>
+                <select id="kGoal"><option value="keep">Menjaga berat badan</option><option value="down">Menurunkan berat badan perlahan</option><option value="up">Menambah berat badan perlahan</option></select>
+              </div>
+            </div>
+          </div>
+          <div aria-live="polite">
+            <div id="kOut" class="stats"></div>
+            <p class="note" id="kNote"></p>
+            <p class="err" id="kErr" hidden>Isi umur 15–90 tahun, berat 30–250 kg, dan tinggi 120–230 cm.</p>
+          </div>
+        </div>
+
+        <!-- Tekanan darah -->
+        <div id="p-bp" role="tabpanel" aria-labelledby="t-bp" class="calc" hidden>
+          <div>
+            <h3>Pembaca tekanan darah</h3>
+            <p class="sub">Masukkan hasil pengukuran saat duduk tenang. Kategori mengikuti pedoman ESC/ESH yang dipakai di Indonesia.</p>
+            <div class="fields">
+              <div class="field"><label for="sys">Sistolik (atas), mmHg</label><input id="sys" type="number" inputmode="numeric" min="60" max="260" value="118"></div>
+              <div class="field"><label for="dia">Diastolik (bawah), mmHg</label><input id="dia" type="number" inputmode="numeric" min="30" max="160" value="76"></div>
+            </div>
+            <p class="note">Satu kali pengukuran tidak cukup untuk menegakkan hipertensi. Ukur dua kali, selang satu menit, pada beberapa hari berbeda.</p>
+          </div>
+          <div aria-live="polite">
+            <div><span class="out-num" id="bpNum">—</span><span class="out-cat" id="bpCat"></span></div>
+            <p class="note" id="bpNote"></p>
+            <div class="bp-grid" id="bpGrid"></div>
+            <p class="err" id="bpErr" hidden>Isi sistolik 60–260 dan diastolik 30–160, dengan sistolik lebih besar dari diastolik.</p>
+          </div>
+        </div>
+
+        <!-- Tidur -->
+        <div id="p-tdr" role="tabpanel" aria-labelledby="t-tdr" class="calc" hidden>
+          <div>
+            <h3>Kalkulator jam tidur</h3>
+            <p class="sub">Satu siklus tidur sekitar 90 menit. Bangun di akhir siklus biasanya terasa lebih segar. Perhitungan memberi waktu 15 menit untuk terlelap.</p>
+            <div class="fields">
+              <div class="field"><label for="wake">Saya perlu bangun pukul</label><input id="wake" type="time" value="05:30"></div>
+            </div>
+            <p class="note">Orang dewasa umumnya butuh 7–9 jam tidur.</p>
+          </div>
+          <div aria-live="polite">
+            <p class="small"><b>Waktu tidur yang disarankan</b></p>
+            <div class="times" id="bedTimes"></div>
+            <p class="small" style="margin-top:1.4rem"><b>Jika tidur sekarang, bangun pukul</b></p>
+            <div class="times" id="nowTimes"></div>
+          </div>
+        </div>
+
+        <!-- Detak jantung -->
+        <div id="p-hr" role="tabpanel" aria-labelledby="t-hr" class="calc" hidden>
+          <div>
+            <h3>Zona detak jantung latihan</h3>
+            <p class="sub">Perkiraan denyut maksimum 220 dikurangi umur. Cocok sebagai panduan kasar untuk olahraga.</p>
+            <div class="fields">
+              <div class="field"><label for="hrAge">Umur (tahun)</label><input id="hrAge" type="number" inputmode="numeric" min="10" max="100" value="35"></div>
+            </div>
+            <p class="note">Obat tertentu, misalnya penyekat beta, menurunkan denyut jantung. Ikuti anjuran dokter bila Anda punya penyakit jantung.</p>
+          </div>
+          <div aria-live="polite">
+            <p class="small">Denyut maksimum perkiraan</p>
+            <div><span class="out-num" id="hrMax">—</span> <span class="small">denyut per menit</span></div>
+            <div class="zones" id="hrZones"></div>
+            <p class="err" id="hrErr" hidden>Isi umur 10–100 tahun.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pelacak" class="tint">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Pelacak harian</h2>
+        <p>Catat air minum, kebiasaan sehat, dan jadwal obat. Semua tersimpan di peramban ini saja dan tidak dikirim ke mana pun.</p>
+      </div>
+      <div class="track-grid">
+        <div class="panel">
+          <h3>Air minum</h3>
+          <p class="sub">Ketuk gelas setiap kali minum satu gelas (250 ml). Target dihitung sekitar 33 ml per kg berat badan.</p>
+          <div class="fields" style="margin-bottom:1rem">
+            <div class="field"><label for="wBerat">Berat badan (kg)</label><input id="wBerat" type="number" inputmode="decimal" min="20" max="250" value="62"></div>
+          </div>
+          <div class="glasses" id="glasses"></div>
+          <div class="bar" aria-hidden="true"><i id="waterBar" style="width:0%"></i></div>
+          <div class="total">
+            <div><b id="waterL">0</b> <span class="small" id="waterTarget"></span></div>
+            <button class="linkbtn" id="resetWater" type="button">Atur ulang hari ini</button>
+          </div>
+          <p class="note">Anak, ibu hamil, dan penderita penyakit ginjal atau jantung perlu anjuran cairan dari dokter.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Kebiasaan sehat</h3>
+          <p class="sub">Centang yang sudah Anda lakukan hari ini.</p>
+          <div class="checks" id="habits"></div>
+          <div class="week" id="week" aria-label="Ringkasan tujuh hari terakhir"></div>
+          <div class="total">
+            <div><b id="streak">0</b> <span class="small">hari berturut-turut lengkap</span></div>
+            <button class="linkbtn" id="resetHabits" type="button">Kosongkan hari ini</button>
+          </div>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1">
+          <h3>Pengingat minum obat</h3>
+          <p class="sub">Daftar jadwal obat harian. Halaman ini tidak mengirim notifikasi, jadi pasang alarm di ponsel Anda. Ikuti dosis dari dokter atau apoteker.</p>
+          <form id="medForm" class="med-form" autocomplete="off">
+            <div class="field"><label for="mName">Nama obat</label><input id="mName" type="text" maxlength="60" placeholder="Contoh: Amlodipine"></div>
+            <div class="field"><label for="mDose">Dosis</label><input id="mDose" type="text" maxlength="40" placeholder="Contoh: 5 mg, 1 tablet"></div>
+            <div class="field"><label for="mTime">Jam</label><input id="mTime" type="time" value="08:00"></div>
+            <button class="btn" type="submit">Tambah</button>
+          </form>
+          <p class="err" id="medErr" hidden>Isi nama obat dan jamnya.</p>
+          <ul class="meds" id="meds"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="janji">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Rencanakan kunjungan</h2>
+        <p>Pilih dokter, tanggal, dan jam yang tersedia. Setelah disimpan, tekan tombol WhatsApp untuk membuka pesan yang sudah terisi dan kirim ke klinik. Pesan baru terkirim saat Anda menekan Kirim di WhatsApp.</p>
+      </div>
+      <div class="visit-grid">
+        <form class="panel" id="apptForm" novalidate autocomplete="off">
+          <h3>Formulir kunjungan</h3>
+          <div class="fields" style="margin-top:1rem">
+            <div class="field"><label for="aName">Nama pasien</label><input id="aName" type="text" maxlength="80"></div>
+            <div class="field"><label for="aPhone">Nomor telepon</label><input id="aPhone" type="tel" inputmode="tel" placeholder="0812 3456 7890"></div>
+            <div class="field full"><label for="aDoc">Dokter</label><select id="aDoc"></select></div>
+            <div class="field"><label for="aDate">Tanggal</label><input id="aDate" type="date"></div>
+            <div class="field"><label for="aTime">Jam</label><select id="aTime" disabled><option value="">Pilih tanggal dulu</option></select></div>
+            <div class="field full"><label for="aNote">Keluhan singkat (boleh dikosongkan)</label><textarea id="aNote" maxlength="300"></textarea></div>
+          </div>
+          <p class="note" id="aMsg"></p>
+          <p class="err" id="aErr" hidden></p>
+          <div class="cta-row" style="margin-top:1.2rem"><button class="btn" type="submit">Simpan dan siapkan WhatsApp</button></div>
+          <div id="waBox" hidden style="margin-top:1.2rem;padding:1rem;border:1.5px solid var(--good);border-radius:12px">
+            <p style="margin-bottom:.8rem"><b>Rencana tersimpan.</b> Pesan belum terkirim sampai Anda menekan Kirim di WhatsApp.</p>
+            <a class="btn" id="waLink" href="#" target="_blank" rel="noopener">Kirim via WhatsApp</a>
+          </div>
+        </form>
+        <div class="panel">
+          <h3>Kunjungan saya</h3>
+          <ul class="appts" id="appts"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="artikel" class="tint">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Artikel kesehatan</h2>
+        <p>Bacaan singkat yang merujuk pada pedoman WHO dan Kementerian Kesehatan RI.</p>
+      </div>
+      <div class="field search"><label for="artQ">Cari artikel</label><input id="artQ" type="search" placeholder="Contoh: garam, tidur, gula"></div>
+      <div class="chips" id="artChips" role="group" aria-label="Filter kategori"></div>
+      <div class="arts" id="arts"></div>
+    </div>
+  </section>
+
+  <section id="igd">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Kapan harus langsung ke IGD</h2>
+        <p>Tanda-tanda berikut tidak boleh menunggu jam buka klinik atau janji temu.</p>
+      </div>
+      <div class="igd">
+        <div><h3>Nyeri dada</h3><p>Nyeri, tertekan, atau terasa berat di dada lebih dari beberapa menit, apalagi menjalar ke lengan, rahang, atau punggung dan disertai keringat dingin.</p></div>
+        <div><h3>Tanda stroke</h3><p>Wajah mencong, lengan atau tungkai lemah di satu sisi, bicara pelo, kebas mendadak, atau sakit kepala hebat yang datang tiba-tiba.</p></div>
+        <div><h3>Sesak napas berat</h3><p>Sulit bicara satu kalimat penuh, bibir atau ujung jari kebiruan, atau napas berbunyi dan makin memburuk.</p></div>
+        <div><h3>Kesadaran menurun</h3><p>Pingsan, kejang, bingung mendadak, atau sulit dibangunkan.</p></div>
+        <div><h3>Perdarahan hebat</h3><p>Darah tidak berhenti setelah ditekan 10 menit, muntah darah, atau BAB hitam pekat disertai lemas.</p></div>
+        <div><h3>Kondisi pada anak</h3><p>Bayi di bawah 3 bulan demam, anak sangat lemas, tidak mau minum, atau kejang pertama kali.</p></div>
+      </div>
+      <div class="callout"><span>Nomor darurat</span><b>119</b><span class="small">ambulans dan layanan gawat darurat</span><b>112</b><span class="small">nomor darurat terpadu</span></div>
+    </div>
+  </section>
+
+  <section id="faq" class="tint">
+    <div class="wrap">
+      <div class="sec-head"><h2>Pertanyaan yang sering diajukan</h2></div>
+      <div class="faq">
+        <details><summary>Apakah harus membuat janji dulu?</summary><p>Untuk keluhan ringan Anda bisa datang langsung pada jam buka. Dokter spesialis dan pemeriksaan laboratorium sebaiknya dijadwalkan lebih dulu agar tidak menunggu lama.</p></details>
+        <details><summary>Perlu puasa sebelum cek darah?</summary><p>Untuk gula darah puasa dan profil lemak, umumnya puasa 8 jam, boleh minum air putih. Tanyakan petugas karena pemeriksaan lain tidak memerlukan puasa.</p></details>
+        <details><summary>Apa yang perlu dibawa saat kunjungan pertama?</summary><p>Kartu identitas, kartu jaminan kesehatan bila ada, daftar obat yang sedang diminum, dan hasil pemeriksaan sebelumnya.</p></details>
+        <details><summary>Apakah data di pelacak harian aman?</summary><p>Catatan air, kebiasaan, obat, dan rencana kunjungan hanya disimpan di peramban perangkat ini. Data tidak dikirim ke server, sehingga akan hilang bila data situs dihapus atau Anda berganti perangkat.</p></details>
+        <details><summary>Apakah hasil kalkulator bisa dipakai untuk diagnosis?</summary><p>Tidak. Alat hitung hanya memberi gambaran umum berdasarkan rumus baku. Diagnosis memerlukan pemeriksaan dokter.</p></details>
+        <details><summary>Berapa lama hasil laboratorium keluar?</summary><p>Gula darah, kolesterol, dan asam urat biasanya keluar dalam hitungan menit sampai satu jam. Pemeriksaan darah lengkap dan urin dapat memerlukan beberapa jam.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontak">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Jam layanan dan kontak</h2>
+        <p>Informasi.</p>
+      </div>
+      <div class="visit">
+        <div class="panel">
+          <h3>Jam buka</h3>
+          <p class="status" id="hoursStatus" style="margin-top:.4rem"><i></i><span></span></p>
+          <table class="hours">
+            <tr><td>Senin–Jumat</td><td>08.00–20.00</td></tr>
+            <tr><td>Sabtu</td><td>08.00–14.00</td></tr>
+            <tr class="closed"><td>Minggu dan hari libur nasional</td><td>Tutup</td></tr>
+          </table>
+          <p class="small" style="margin-top:.8rem">Status buka mengikuti jam di perangkat Anda.</p>
+        </div>
+        <div class="panel">
+          <h3>Hubungi kami</h3>
+          <div style="margin-top:.8rem">
+            <div class="contact-line"><span id="c1">Jl. Kencana Sari No. 12</span><button class="copy" type="button" data-copy="c1">Salin</button></div>
+            <div class="contact-line"><span id="c2">(024) 555-0123</span><button class="copy" type="button" data-copy="c2">Salin</button></div>
+            <div class="contact-line"><span id="c3">sehatselaras@gmail.com</span><button class="copy" type="button" data-copy="c3">Salin</button></div>
+            <div class="contact-line"><span id="c4">WhatsApp 0812-3456-7890</span><button class="copy" type="button" data-copy="c4">Salin</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Klinik Sehat Selaras</span>
+    <span>Informasi di situs ini bersifat umum dan tidak menggantikan konsultasi dengan tenaga kesehatan.</span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">
+    <button class="icon-btn close" id="mClose" type="button" aria-label="Tutup artikel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="small" id="mCat"></div>
+    <h2 id="mTitle"></h2>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="modal" id="acct" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="acTitle" tabindex="-1">
+    <button class="icon-btn close" id="acClose" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="acTitle">Masuk</h2>
+    <div id="acBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('ss-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('ss-' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function num(n, d) { d = d || 0; return n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function dkey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function hm(mins) { mins = ((mins % 1440) + 1440) % 1440; return pad(Math.floor(mins / 60)) + '.' + pad(mins % 60); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var DAYS3 = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  function longDate(key) { return new Date(key + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+
+  var toastT;
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+  function copyText(text, btn, label) {
+    function done(m) { toast(m); if (btn) { var o = btn.textContent; btn.textContent = 'Tersalin'; setTimeout(function () { btn.textContent = o; }, 1500); } }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? (label || 'Tersalin') : 'Tidak bisa menyalin otomatis. Pilih teksnya lalu salin manual.');
+    }
+    try { navigator.clipboard.writeText(text).then(function () { done(label || 'Tersalin'); }, fallback); } catch (e) { fallback(); }
+  }
+
+  /* ---------- Tema ---------- */
+  var root = document.documentElement;
+  var savedTheme = store.get('theme', null);
+  if (savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme);
+  $('#themeBtn').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    if (!cur) cur = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); store.set('theme', next);
+  });
+
+  /* ---------- Jam buka ---------- */
+  var HOURS = { 1: [480, 1200], 2: [480, 1200], 3: [480, 1200], 4: [480, 1200], 5: [480, 1200], 6: [480, 840] };
+  function clinicStatus() {
+    var n = new Date(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(), h = HOURS[d];
+    if (h && m >= h[0] && m < h[1]) return { open: true, text: 'Buka, tutup ' + hm(h[1]) };
+    for (var i = 0; i < 8; i++) {
+      var dd = (d + i) % 7, hh = HOURS[dd];
+      if (hh && (i > 0 || m < hh[0])) return { open: false, text: 'Tutup, buka ' + (i === 0 ? 'hari ini' : i === 1 ? 'besok' : DAYS[dd]) + ' ' + hm(hh[0]) };
+    }
+    return { open: false, text: 'Tutup' };
+  }
+  function paintStatus() {
+    var s = clinicStatus();
+    $$('#navStatus, #hoursStatus').forEach(function (el) {
+      el.classList.toggle('open', s.open);
+      el.lastElementChild.textContent = s.text;
+    });
+  }
+  paintStatus(); setInterval(paintStatus, 60000);
+
+  /* ---------- Tab cek mandiri ---------- */
+  var tabs = $$('.tab');
+  function selectTab(t) {
+    tabs.forEach(function (b) {
+      var on = b === t;
+      b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      $('#' + b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { selectTab(b); });
+    b.addEventListener('keydown', function (e) {
+      var n = null;
+      if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (n) { e.preventDefault(); n.focus(); selectTab(n); }
+    });
+  });
+
+  /* ---------- IMT ---------- */
+  function bmiCat(b) {
+    if (b < 17) return ['Kurus berat', 'bad', 'Berat badan jauh di bawah ideal. Periksakan asupan gizi dan kondisi kesehatan Anda ke dokter.'];
+    if (b < 18.5) return ['Kurus ringan', 'warn', 'Berat badan sedikit di bawah ideal. Tambah asupan protein dan kalori sehat secara bertahap.'];
+    if (b <= 25) return ['Normal', 'good', 'Berat badan berada pada rentang ideal. Pertahankan pola makan dan aktivitas Anda.'];
+    if (b <= 27) return ['Gemuk ringan', 'warn', 'Berat badan sedikit di atas ideal. Mulai dengan menambah jalan kaki dan mengurangi minuman manis.'];
+    return ['Gemuk berat', 'bad', 'Berat badan jauh di atas ideal dan menaikkan risiko diabetes serta hipertensi. Konsultasi gizi dianjurkan.'];
+  }
+  function calcBmi() {
+    var kg = parseFloat($('#berat').value), cm = parseFloat($('#tinggi').value);
+    if (!(kg >= 10 && kg <= 300 && cm >= 80 && cm <= 250)) {
+      $('#bmiErr').hidden = false; $('#bmiNum').textContent = '—'; $('#bmiCat').textContent = '';
+      $('#bmiNote').textContent = ''; $('#bmiIdeal').textContent = ''; $('#marker').style.left = '0%'; return;
+    }
+    $('#bmiErr').hidden = true;
+    var m = cm / 100, b = kg / (m * m), c = bmiCat(b);
+    $('#bmiNum').textContent = num(b, 1);
+    $('#bmiCat').textContent = c[0]; $('#bmiCat').className = 'out-cat ' + c[1];
+    $('#bmiNote').textContent = c[2];
+    $('#bmiIdeal').textContent = 'Rentang berat normal untuk tinggi ' + num(cm, 0) + ' cm: ' + num(18.5 * m * m, 1) + '–' + num(25 * m * m, 1) + ' kg.';
+    $('#marker').style.left = ((Math.min(Math.max(b, 14), 34) - 14) / 20 * 100) + '%';
+  }
+  ['berat', 'tinggi'].forEach(function (id) { $('#' + id).addEventListener('input', calcBmi); });
+  calcBmi();
+
+  /* ---------- Kalori ---------- */
+  function calcKal() {
+    var sex = $('#kSex').value, a = parseFloat($('#kAge').value), w = parseFloat($('#kW').value), h = parseFloat($('#kH').value);
+    var act = parseFloat($('#kAct').value), goal = $('#kGoal').value, out = $('#kOut');
+    if (!(a >= 15 && a <= 90 && w >= 30 && w <= 250 && h >= 120 && h <= 230)) {
+      $('#kErr').hidden = false; out.innerHTML = ''; $('#kNote').textContent = ''; return;
+    }
+    $('#kErr').hidden = true;
+    var bmr = 10 * w + 6.25 * h - 5 * a + (sex === 'm' ? 5 : -161);
+    var tdee = bmr * act, target = tdee, note = '';
+    if (goal === 'down') {
+      target = tdee - 500;
+      var floor = sex === 'm' ? 1500 : 1200;
+      if (target < floor) { target = floor; note = ' Target dinaikkan ke batas aman ' + num(floor) + ' kkal.'; }
+      note = 'Defisit sekitar 500 kkal per hari biasanya menurunkan berat badan 0,3–0,5 kg per minggu.' + note;
+    } else if (goal === 'up') {
+      target = tdee + 300;
+      note = 'Surplus sekitar 300 kkal per hari, ditambah latihan beban, membantu kenaikan berat yang perlahan.';
+    } else {
+      note = 'Asupan sebesar kebutuhan harian menjaga berat badan tetap stabil.';
+    }
+    out.innerHTML =
+      '<div class="stat"><b>' + num(Math.round(bmr)) + '</b><span>kkal metabolisme basal</span></div>' +
+      '<div class="stat"><b>' + num(Math.round(tdee)) + '</b><span>kkal kebutuhan total</span></div>' +
+      '<div class="stat hl"><b>' + num(Math.round(target)) + '</b><span>kkal target harian</span></div>';
+    $('#kNote').textContent = note + ' Angka ini perkiraan. Ahli gizi dapat menyesuaikan dengan kondisi Anda.';
+  }
+  ['kSex', 'kAge', 'kW', 'kH', 'kAct', 'kGoal'].forEach(function (id) { $('#' + id).addEventListener('input', calcKal); });
+  calcKal();
+
+  /* ---------- Tekanan darah ---------- */
+  var BP = [
+    ['bad', 'Hipertensi derajat 3', '≥180 atau ≥110'],
+    ['bad', 'Hipertensi derajat 2', '160–179 atau 100–109'],
+    ['bad', 'Hipertensi derajat 1', '140–159 atau 90–99'],
+    ['warn', 'Normal-tinggi', '130–139 atau 85–89'],
+    ['good', 'Normal', '120–129 atau 80–84'],
+    ['good', 'Optimal', '<120 dan <80']
+  ];
+  function bpLevel(s, d) {
+    if (s >= 180 || d >= 110) return 0;
+    if (s >= 160 || d >= 100) return 1;
+    if (s >= 140 || d >= 90) return 2;
+    if (s >= 130 || d >= 85) return 3;
+    if (s >= 120 || d >= 80) return 4;
+    return 5;
+  }
+  function calcBp() {
+    var s = parseFloat($('#sys').value), d = parseFloat($('#dia').value);
+    var grid = $('#bpGrid');
+    if (!(s >= 60 && s <= 260 && d >= 30 && d <= 160 && s > d)) {
+      $('#bpErr').hidden = false; $('#bpNum').textContent = '—'; $('#bpCat').textContent = ''; $('#bpNote').textContent = ''; grid.innerHTML = ''; return;
+    }
+    $('#bpErr').hidden = true;
+    $('#bpNum').textContent = Math.round(s) + '/' + Math.round(d);
+    var low = s < 90 || d < 60, lv = bpLevel(s, d), c = low ? ['warn', 'Rendah'] : [BP[lv][0], BP[lv][1]];
+    $('#bpCat').textContent = c[1]; $('#bpCat').className = 'out-cat ' + c[0];
+    var note;
+    if (low) note = 'Tekanan darah rendah tidak selalu bermasalah. Bila disertai pusing, hampir pingsan, atau lemas, segera periksakan.';
+    else if (lv === 0) note = 'Angka sangat tinggi. Duduk tenang lalu ukur ulang. Bila tetap setinggi ini atau disertai nyeri dada, sesak, sakit kepala hebat, atau lemah satu sisi, segera ke IGD.';
+    else if (lv <= 2) note = 'Angka ini berada di rentang hipertensi. Ulangi pengukuran pada hari lain dan konsultasikan ke dokter untuk pemeriksaan dan penanganan.';
+    else if (lv === 3) note = 'Sedikit di atas normal. Kurangi garam, aktif bergerak, jaga berat badan, dan pantau secara berkala.';
+    else note = 'Tekanan darah dalam batas baik. Pertahankan gaya hidup sehat dan periksa rutin.';
+    $('#bpNote').textContent = note;
+    grid.innerHTML = BP.map(function (r, i) {
+      var on = !low && i === lv;
+      return '<div class="bp-row' + (on ? ' on' : '') + '"><i style="background:var(--' + r[0] + ')"></i><span>' + r[1] + '</span><span>' + r[2] + '</span></div>';
+    }).join('');
+  }
+  ['sys', 'dia'].forEach(function (id) { $('#' + id).addEventListener('input', calcBp); });
+  calcBp();
+
+  /* ---------- Tidur ---------- */
+  function calcSleep() {
+    var v = $('#wake').value, el = $('#bedTimes');
+    if (v) {
+      var p = v.split(':'), wake = +p[0] * 60 + +p[1];
+      el.innerHTML = [6, 5, 4].map(function (c, i) {
+        return '<div class="time' + (i === 1 ? ' best' : '') + '"><b>' + hm(wake - c * 90 - 15) + '</b><span>' + c + ' siklus, ' + num(c * 1.5, c % 2 ? 1 : 0) + ' jam</span></div>';
+      }).join('');
+    } else el.innerHTML = '<p class="small">Isi jam bangun.</p>';
+    var n = new Date(), now = n.getHours() * 60 + n.getMinutes();
+    $('#nowTimes').innerHTML = [4, 5, 6].map(function (c, i) {
+      return '<div class="time' + (i === 1 ? ' best' : '') + '"><b>' + hm(now + 15 + c * 90) + '</b><span>' + c + ' siklus, ' + num(c * 1.5, c % 2 ? 1 : 0) + ' jam</span></div>';
+    }).join('');
+  }
+  $('#wake').addEventListener('input', calcSleep);
+  calcSleep();
+
+  /* ---------- Detak jantung ---------- */
+  function calcHr() {
+    var a = parseFloat($('#hrAge').value);
+    if (!(a >= 10 && a <= 100)) { $('#hrErr').hidden = false; $('#hrMax').textContent = '—'; $('#hrZones').innerHTML = ''; return; }
+    $('#hrErr').hidden = true;
+    var max = 220 - a;
+    $('#hrMax').textContent = Math.round(max);
+    function r(x) { return Math.round(max * x); }
+    $('#hrZones').innerHTML =
+      '<div class="zone"><b>' + r(.5) + '–' + r(.7) + '</b> <span class="small">bpm, intensitas sedang</span><div class="small">Masih bisa bicara. Jalan cepat, bersepeda santai.</div></div>' +
+      '<div class="zone hard"><b>' + r(.7) + '–' + r(.85) + '</b> <span class="small">bpm, intensitas berat</span><div class="small">Bicara terputus-putus. Lari, bersepeda cepat.</div></div>';
+  }
+  $('#hrAge').addEventListener('input', calcHr);
+  calcHr();
+
+  /* ---------- Air minum ---------- */
+  var water = store.get('water', null);
+  if (!water || water.d !== dkey()) water = { d: dkey(), s: [], w: (water && water.w) || 62 };
+  $('#wBerat').value = water.w;
+  function goalGlasses() { var w = parseFloat($('#wBerat').value); if (!(w >= 20 && w <= 250)) w = 62; return Math.min(14, Math.max(6, Math.round(w * 33 / 250))); }
+  function buildGlasses() {
+    var g = goalGlasses(), box = $('#glasses');
+    water.s = water.s.slice(0, g); while (water.s.length < g) water.s.push(false);
+    box.innerHTML = '';
+    water.s.forEach(function (_, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'glass'; b.setAttribute('aria-label', 'Gelas ke-' + (i + 1));
+      b.innerHTML = '<span>' + (i + 1) + '</span>';
+      b.addEventListener('click', function () { water.s[i] = !water.s[i]; store.set('water', water); paintWater(); });
+      box.appendChild(b);
+    });
+    paintWater();
+  }
+  function paintWater() {
+    var n = 0, kids = $('#glasses').children;
+    water.s.forEach(function (on, i) { if (on) n++; kids[i].setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('#waterL').textContent = num(n * 0.25, 2) + ' L';
+    $('#waterTarget').textContent = 'dari target ' + num(water.s.length * 0.25, 2) + ' L (' + n + '/' + water.s.length + ' gelas)';
+    $('#waterBar').style.width = Math.min(100, n / water.s.length * 100) + '%';
+  }
+  $('#wBerat').addEventListener('input', function () { var w = parseFloat(this.value); if (w >= 20 && w <= 250) water.w = w; buildGlasses(); store.set('water', water); });
+  $('#resetWater').addEventListener('click', function () { water.s = water.s.map(function () { return false; }); store.set('water', water); paintWater(); });
+  buildGlasses();
+
+  /* ---------- Kebiasaan ---------- */
+  var HABITS = [
+    ['gerak', 'Bergerak aktif 30 menit'],
+    ['sayur', 'Makan sayur dan buah 5 porsi'],
+    ['tidur', 'Tidur 7 jam atau lebih'],
+    ['gula', 'Tanpa minuman manis'],
+    ['napas', 'Napas tenang 5 menit']
+  ];
+  var habitLog = store.get('habits', {});
+  function habitDone(k) { return (habitLog[k] || []).length; }
+  function renderHabits() {
+    var tk = dkey(), done = habitLog[tk] || [];
+    $('#habits').innerHTML = HABITS.map(function (h) {
+      var on = done.indexOf(h[0]) >= 0;
+      return '<label class="check' + (on ? ' done' : '') + '"><input type="checkbox" data-h="' + h[0] + '"' + (on ? ' checked' : '') + '><span>' + h[1] + '</span></label>';
+    }).join('');
+    var days = [], i;
+    for (i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+    $('#week').innerHTML = days.map(function (d, idx) {
+      var c = habitDone(dkey(d)), pct = c / HABITS.length * 100;
+      return '<div class="' + (idx === 6 ? 'today' : '') + '"><div class="col" title="' + c + ' dari ' + HABITS.length + '"><i style="height:' + pct + '%"></i></div>' + DAYS3[d.getDay()] + '</div>';
+    }).join('');
+    var streak = 0, cur = new Date();
+    if (habitDone(dkey(cur)) < HABITS.length) cur.setDate(cur.getDate() - 1);
+    while (habitDone(dkey(cur)) >= HABITS.length && streak < 365) { streak++; cur.setDate(cur.getDate() - 1); }
+    $('#streak').textContent = streak;
+  }
+  $('#habits').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-h'); if (!id) return;
+    var tk = dkey(), arr = habitLog[tk] || [], at = arr.indexOf(id);
+    if (e.target.checked && at < 0) arr.push(id); else if (!e.target.checked && at >= 0) arr.splice(at, 1);
+    habitLog[tk] = arr; store.set('habits', habitLog); renderHabits();
+  });
+  $('#resetHabits').addEventListener('click', function () { habitLog[dkey()] = []; store.set('habits', habitLog); renderHabits(); });
+  renderHabits();
+
+  /* ---------- Obat ---------- */
+  var meds = store.get('meds', []), taken = store.get('taken', {});
+  function renderMeds() {
+    var list = $('#meds');
+    if (!meds.length) { list.innerHTML = '<li class="small" style="padding:.8rem 0">Belum ada jadwal obat. Isi nama, dosis, dan jam di atas, lalu tekan Tambah.</li>'; return; }
+    var tk = dkey(), tdone = taken[tk] || [], n = new Date(), now = n.getHours() * 60 + n.getMinutes();
+    var sorted = meds.slice().sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+    list.innerHTML = sorted.map(function (m) {
+      var on = tdone.indexOf(m.id) >= 0, p = m.time.split(':'), mm = +p[0] * 60 + +p[1];
+      var badge = on ? '<span class="pill good">Sudah</span>' : mm < now ? '<span class="pill warn">Terlewat</span>' : '<span class="pill mute">Nanti</span>';
+      return '<li class="med' + (on ? ' taken' : '') + '"><input type="checkbox" data-m="' + m.id + '" aria-label="Sudah minum ' + esc(m.name) + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="t">' + hm(mm) + '</span><span class="n">' + esc(m.name) + (m.dose ? '<small>' + esc(m.dose) + '</small>' : '') + '</span>' + badge +
+        '<button class="linkbtn" type="button" data-del="' + m.id + '">Hapus</button></li>';
+    }).join('');
+  }
+  $('#medForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#mName').value.trim(), dose = $('#mDose').value.trim(), time = $('#mTime').value;
+    if (!name || !time) { $('#medErr').hidden = false; return; }
+    $('#medErr').hidden = true;
+    meds.push({ id: 'm' + Date.now(), name: name, dose: dose, time: time });
+    store.set('meds', meds); $('#mName').value = ''; $('#mDose').value = ''; renderMeds();
+    toast('Jadwal obat ditambahkan');
+  });
+  $('#meds').addEventListener('click', function (e) {
+    var id = e.target.getAttribute('data-del'); if (!id) return;
+    meds = meds.filter(function (m) { return m.id !== id; }); store.set('meds', meds); renderMeds();
+  });
+  $('#meds').addEventListener('change', function (e) {
+    var id = e.target.getAttribute('data-m'); if (!id) return;
+    var tk = dkey(), arr = taken[tk] || [], at = arr.indexOf(id);
+    if (e.target.checked && at < 0) arr.push(id); else if (!e.target.checked && at >= 0) arr.splice(at, 1);
+    taken[tk] = arr; store.set('taken', taken); renderMeds();
+  });
+  renderMeds(); setInterval(renderMeds, 60000);
+
+  /* ---------- Dokter ---------- */
+  var DOCS = [
+    { id: 'd1', name: 'dr. Budi Santoso', spec: 'Umum', look: { skin: '#b9794f', hair: '#1a1a1a', style: 'short', steth: 1 }, desc: 'Dokter umum, pagi', days: [1, 2, 3, 4, 5, 6], from: 480, to: 840 },
+    { id: 'd2', name: 'dr. Maya Putri', spec: 'Umum', look: { skin: '#d9a37a', hair: '#2f6f8f', style: 'hijab', steth: 1 }, desc: 'Dokter umum, sore', days: [1, 2, 3, 4, 5], from: 840, to: 1200 },
+    { id: 'd3', name: 'dr. Rina Anggraini, Sp.PD', spec: 'Penyakit Dalam', look: { skin: '#c58b62', hair: '#2a1b14', style: 'long', steth: 1, glasses: 1 }, desc: 'Hipertensi, diabetes, kolesterol', days: [1, 3, 5], from: 540, to: 900 },
+    { id: 'd4', name: 'dr. Sari Wulandari, Sp.A', spec: 'Anak', look: { skin: '#e0b08a', hair: '#1a1a1a', style: 'bun', steth: 1 }, desc: 'Tumbuh kembang dan imunisasi', days: [2, 4, 6], from: 540, to: 780 },
+    { id: 'd5', name: 'dr. Andi Pratama, Sp.OG', spec: 'Kandungan', look: { skin: '#c58b62', hair: '#3a2a22', style: 'short', steth: 1, glasses: 1 }, desc: 'Kehamilan dan kesehatan wanita', days: [1, 4], from: 600, to: 960 },
+    { id: 'd6', name: 'drg. Laras Pertiwi', spec: 'Gigi', look: { skin: '#d9a37a', hair: '#1a1a1a', style: 'long' }, desc: 'Perawatan gigi dan mulut', days: [1, 2, 3, 4, 5, 6], from: 540, to: 840 },
+    { id: 'd7', name: 'Nadia Rahman, S.Gz', spec: 'Gizi', look: { skin: '#e0b08a', hair: '#6b4f9e', style: 'hijab', top: '#6fae8f' }, desc: 'Ahli gizi, konsultasi diet', days: [2, 5], from: 600, to: 900 }
+  ];
+  /* Isi properti photo (misalnya 'foto/budi.jpg') pada tiap dokter untuk memakai foto asli. Tanpa photo, ilustrasi dipakai. */
+  function avatar(d) {
+    if (d.photo) return '<img src="' + esc(d.photo) + '" alt="Foto ' + esc(d.name) + '" loading="lazy">';
+    var L = d.look, s = '<svg viewBox="0 0 96 96" role="img" aria-label="Ilustrasi ' + esc(d.name) + '"><rect width="96" height="96" style="fill:var(--tint)"/>';
+    if (L.style === 'long') s += '<path d="M26 48 C26 22 70 22 70 48 L72 80 L24 80 Z" fill="' + L.hair + '"/>';
+    s += '<path d="M8 96 C8 76 26 68 48 68 C70 68 88 76 88 96 Z" fill="' + (L.top || '#f3f8f7') + '"/>';
+    if (!L.top) s += '<path d="M38 68 L48 84 L58 68" fill="none" stroke="#b7cdc9" stroke-width="2"/>';
+    if (L.style === 'hijab') s += '<path d="M22 52 C22 20 74 20 74 52 C74 70 68 80 62 84 L34 84 C28 80 22 70 22 52 Z" fill="' + L.hair + '"/>';
+    else s += '<rect x="42" y="58" width="12" height="14" rx="4" fill="' + L.skin + '"/>';
+    if (L.steth) s += '<path d="M35 71 C32 86 40 92 48 92 C56 92 64 86 61 71" fill="none" stroke="#35504f" stroke-width="2.2"/><circle cx="48" cy="92" r="2.6" fill="#35504f"/>';
+    s += '<ellipse cx="48" cy="45" rx="15" ry="18" fill="' + L.skin + '"/>';
+    if (L.style !== 'hijab') s += '<path d="M32 43 C29 22 67 22 64 43 C60 35 54 33 48 33 C42 33 36 35 32 43 Z" fill="' + L.hair + '"/>';
+    if (L.style === 'bun') s += '<circle cx="48" cy="20" r="7" fill="' + L.hair + '"/>';
+    s += '<circle cx="42" cy="46" r="1.8" fill="#2a2320"/><circle cx="54" cy="46" r="1.8" fill="#2a2320"/><path d="M43 54 Q48 58 53 54" fill="none" stroke="#8a4b3a" stroke-width="1.6" stroke-linecap="round"/>';
+    if (L.glasses) s += '<circle cx="42" cy="46" r="5" fill="none" stroke="#2a2320" stroke-width="1.3"/><circle cx="54" cy="46" r="5" fill="none" stroke="#2a2320" stroke-width="1.3"/><path d="M47 46h2" stroke="#2a2320" stroke-width="1.3"/>';
+    return s + '</svg>';
+  }
+  var docSpec = 'Semua';
+  function docById(id) { for (var i = 0; i < DOCS.length; i++) if (DOCS[i].id === id) return DOCS[i]; return null; }
+  function dayList(d) { return d.days.map(function (x) { return DAYS3[x]; }).join(', '); }
+  function initials(n) { var w = n.replace(/^(dr|drg)\.?\s+/i, '').split(/[ ,]+/); return (w[0][0] + (w[1] ? w[1][0] : '')).toUpperCase(); }
+  var specs = ['Semua'];
+  DOCS.forEach(function (d) { if (specs.indexOf(d.spec) < 0) specs.push(d.spec); });
+  function renderDocs() {
+    $('#docChips').innerHTML = specs.map(function (s) { return '<button class="chip" type="button" data-s="' + s + '" aria-pressed="' + (s === docSpec) + '">' + s + '</button>'; }).join('');
+    var list = DOCS.filter(function (d) { return docSpec === 'Semua' || d.spec === docSpec; });
+    $('#docs').innerHTML = list.map(function (d) {
+      return '<article class="doc"><div class="doc-top"><div class="avatar">' + avatar(d) + '</div><div><h3>' + esc(d.name) + '</h3><div class="spec">' + d.spec + '</div></div></div>' +
+        '<p class="meta">' + esc(d.desc) + '</p><p class="meta">' + dayList(d) + ' · ' + hm(d.from) + '–' + hm(d.to) + '</p>' +
+        '<button class="btn sm" type="button" data-book="' + d.id + '">Buat janji</button></article>';
+    }).join('');
+  }
+  $('#docChips').addEventListener('click', function (e) { var s = e.target.getAttribute('data-s'); if (s) { docSpec = s; renderDocs(); } });
+  $('#docs').addEventListener('click', function (e) {
+    var id = e.target.getAttribute('data-book'); if (!id) return;
+    $('#aDoc').value = id; updateSlots();
+    $('#janji').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { $('#aName').focus({ preventScroll: true }); }, 400);
+  });
+  renderDocs();
+
+  /* ---------- Janji temu ---------- */
+  var appts = store.get('appts', []);
+  /* Ganti dengan nomor WhatsApp klinik, format internasional tanpa + atau 0 di depan (contoh: 6281234567890). */
+  var WA_NUMBER = '6281234567890';
+  function waLink(a) { return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(summary(a)); }
+  $('#aDoc').innerHTML = DOCS.map(function (d) { return '<option value="' + d.id + '">' + esc(d.name) + ' (' + d.spec + ')</option>'; }).join('');
+  $('#aDate').min = dkey();
+  function updateSlots() {
+    var d = docById($('#aDoc').value), ds = $('#aDate').value, sel = $('#aTime'), msg = $('#aMsg');
+    sel.innerHTML = ''; msg.textContent = '';
+    if (!d || !ds) { sel.disabled = true; sel.innerHTML = '<option value="">Pilih tanggal dulu</option>'; msg.textContent = d ? 'Praktik: ' + dayList(d) + ', ' + hm(d.from) + '–' + hm(d.to) + '.' : ''; return; }
+    var dow = new Date(ds + 'T00:00').getDay();
+    if (d.days.indexOf(dow) < 0) { sel.disabled = true; sel.innerHTML = '<option value="">Tidak praktik</option>'; msg.textContent = d.name + ' praktik hari ' + dayList(d) + '. Pilih tanggal lain.'; return; }
+    var n = new Date(), nowM = n.getHours() * 60 + n.getMinutes(), isToday = ds === dkey(n), opts = '';
+    var used = appts.filter(function (a) { return a.doc === d.id && a.date === ds; }).map(function (a) { return a.time; });
+    for (var m = d.from; m + 30 <= d.to; m += 30) {
+      var v = pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+      if ((isToday && m <= nowM) || used.indexOf(v) >= 0) continue;
+      opts += '<option value="' + v + '">' + hm(m) + '</option>';
+    }
+    if (!opts) { sel.disabled = true; sel.innerHTML = '<option value="">Penuh</option>'; msg.textContent = 'Tidak ada jam tersisa pada tanggal ini. Pilih tanggal lain.'; return; }
+    sel.disabled = false; sel.innerHTML = opts;
+  }
+  $('#aDoc').addEventListener('change', updateSlots);
+  $('#aDate').addEventListener('input', updateSlots);
+  updateSlots();
+
+  function summary(a) {
+    var d = docById(a.doc);
+    return 'Halo Klinik Sehat Selaras, saya ingin konfirmasi janji temu.\nNama: ' + a.name + '\nTelepon: ' + a.phone + '\nDokter: ' + (d ? d.name : '-') +
+      '\nWaktu: ' + longDate(a.date) + ', pukul ' + hm(+a.time.split(':')[0] * 60 + +a.time.split(':')[1]) + (a.note ? '\nKeluhan: ' + a.note : '');
+  }
+  function renderAppts() {
+    var list = $('#appts');
+    if (!appts.length) { list.innerHTML = '<li class="small">Belum ada rencana kunjungan. Isi formulir di samping untuk menyimpan satu.</li>'; return; }
+    var sorted = appts.slice().sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; });
+    list.innerHTML = sorted.map(function (a) {
+      var d = docById(a.doc), p = a.time.split(':');
+      return '<li class="appt"><b>' + longDate(a.date) + ', ' + hm(+p[0] * 60 + +p[1]) + '</b><span>' + esc(d ? d.name : '') + '</span><span class="small">' + esc(a.name) + (a.note ? ' · ' + esc(a.note) : '') + '</span>' +
+        '<div class="row"><span class="pill mute">Belum dikonfirmasi klinik</span><a class="btn sm" href="' + waLink(a) + '" target="_blank" rel="noopener">Kirim via WhatsApp</a><button class="btn sm ghost" type="button" data-sum="' + a.id + '">Salin ringkasan</button><button class="linkbtn" type="button" data-cancel="' + a.id + '">Batalkan</button></div></li>';
+    }).join('');
+  }
+  $('#appts').addEventListener('click', function (e) {
+    var s = e.target.getAttribute('data-sum'), c = e.target.getAttribute('data-cancel');
+    if (s) { var a = appts.filter(function (x) { return x.id === s; })[0]; if (a) copyText(summary(a), e.target, 'Ringkasan disalin'); }
+    if (c) { appts = appts.filter(function (x) { return x.id !== c; }); store.set('appts', appts); renderAppts(); updateSlots(); toast('Rencana kunjungan dibatalkan'); }
+  });
+  $('#apptForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('#aErr'), name = $('#aName').value.trim(), phone = $('#aPhone').value.replace(/[\s\-().+]/g, ''), doc = $('#aDoc').value, date = $('#aDate').value, time = $('#aTime').value;
+    var m = '';
+    if (name.length < 2) m = 'Isi nama pasien.';
+    else if (!/^\d{8,15}$/.test(phone)) m = 'Isi nomor telepon yang valid, 8–15 angka.';
+    else if (!date) m = 'Pilih tanggal kunjungan.';
+    else if (!time) m = 'Pilih jam yang tersedia, atau ganti tanggal bila dokter tidak praktik.';
+    if (m) { err.textContent = m; err.hidden = false; return; }
+    err.hidden = true;
+    appts.push({ id: 'a' + Date.now(), name: name, phone: $('#aPhone').value.trim(), doc: doc, date: date, time: time, note: $('#aNote').value.trim() });
+    store.set('appts', appts); $('#aNote').value = '';
+    renderAppts(); updateSlots();
+    $('#waLink').href = waLink(appts[appts.length - 1]); $('#waBox').hidden = false;
+    toast('Tersimpan. Tekan tombol WhatsApp untuk mengirim.');
+  });
+  renderAppts();
+
+  /* ---------- Artikel ---------- */
+  var ARTS = [
+    { id: 'a1', cat: 'Jantung', title: 'Tekanan darah tinggi sering tanpa gejala', rt: 4,
+      ex: 'Cara mengukur di rumah dengan benar dan langkah menurunkan tekanan darah.',
+      body: [['p', 'Hipertensi sering disebut pembunuh senyap karena banyak penderita tidak merasakan keluhan sampai muncul komplikasi pada jantung, otak, atau ginjal. Diagnosis ditegakkan dari pengukuran berulang, bukan dari satu angka. Pada orang dewasa, tekanan darah 140/90 mmHg atau lebih di klinik perlu ditindaklanjuti dokter.'],
+        ['p', 'Agar hasil ukur di rumah bisa dipercaya:'],
+        ['ul', ['Duduk tenang 5 menit, punggung bersandar, kaki menapak lantai.', 'Letakkan lengan sejajar jantung dan pakai manset yang sesuai ukuran lengan.', 'Hindari rokok, kopi, dan olahraga 30 menit sebelum mengukur.', 'Ukur dua kali selang satu menit, lalu catat rata-ratanya.']],
+        ['p', 'Langkah yang menurunkan tekanan darah: kurangi garam hingga kurang dari satu sendok teh per hari, perbanyak sayur dan buah, bergerak aktif, jaga berat badan, batasi alkohol, dan berhenti merokok. Bila dokter meresepkan obat, jangan menghentikannya sendiri walau angka sudah normal.']],
+      src: 'WHO (Hypertension fact sheet), Kemenkes RI, ESC/ESH 2018.' },
+    { id: 'a2', cat: 'Tidur', title: 'Tidur cukup bukan kemewahan', rt: 3,
+      ex: 'Berapa jam yang dibutuhkan dan kebiasaan sederhana agar tidur lebih nyenyak.',
+      body: [['p', 'Orang dewasa umumnya membutuhkan 7–9 jam tidur per malam. Kurang tidur yang berlangsung lama dikaitkan dengan naiknya risiko tekanan darah tinggi, diabetes, obesitas, dan gangguan suasana hati. Jam tidur dan bangun yang tetap sepanjang minggu sering lebih berpengaruh daripada tidur panjang di akhir pekan.'],
+        ['ul', ['Tidur dan bangun pada jam yang sama, termasuk akhir pekan.', 'Hentikan kafein 6–8 jam sebelum tidur.', 'Redupkan lampu dan jauhkan layar ponsel 30–60 menit sebelum tidur.', 'Jaga kamar gelap, sejuk, dan tenang.', 'Hindari makan besar dan alkohol menjelang tidur.']],
+        ['p', 'Temui dokter bila sulit tidur terjadi tiga malam atau lebih per minggu selama lebih dari tiga bulan, bila Anda mendengkur keras dengan henti napas, atau bila Anda tetap mengantuk berat di siang hari.']],
+      src: 'National Sleep Foundation, American Academy of Sleep Medicine, Kemenkes RI.' },
+    { id: 'a3', cat: 'Gizi', title: 'Isi Piringku dan batas gula, garam, lemak', rt: 4,
+      ex: 'Pedoman gizi seimbang dari Kemenkes yang mudah dijalankan setiap hari.',
+      body: [['p', 'Pedoman Isi Piringku dari Kementerian Kesehatan menggambarkan satu piring makan: separuh piring diisi sayur dan buah, separuh lainnya diisi makanan pokok dan lauk-pauk. Pilih sumber karbohidrat yang kaya serat, dan variasikan protein dari ikan, telur, tempe, tahu, kacang-kacangan, dan daging tanpa lemak.'],
+        ['p', 'Batas konsumsi harian yang dianjurkan dikenal sebagai G4G1L5:'],
+        ['ul', ['Gula: maksimal 4 sendok makan (50 gram).', 'Garam: maksimal 1 sendok teh (5 gram), sudah termasuk kecap, saus, dan mi instan.', 'Lemak: maksimal 5 sendok makan (67 gram), termasuk minyak goreng.']],
+        ['p', 'Minum air putih yang cukup, dan baca label kemasan untuk melihat kandungan gula serta natrium.']],
+      src: 'Kemenkes RI (Pedoman Gizi Seimbang, Isi Piringku), WHO.' },
+    { id: 'a3b', cat: 'Diabetes', title: 'Mengenali risiko diabetes sejak dini', rt: 4,
+      ex: 'Gejala, faktor risiko, dan batas angka gula darah puasa.',
+      body: [['p', 'Diabetes tipe 2 berkembang pelan dan awalnya sering tidak terasa. Gejala klasiknya adalah sering haus, sering buang air kecil, mudah lapar, berat badan turun tanpa sebab, mudah lelah, luka sulit sembuh, dan pandangan kabur.'],
+        ['p', 'Faktor risiko meliputi berat badan berlebih, lingkar perut besar, kurang aktivitas, riwayat diabetes pada keluarga, tekanan darah tinggi, dan usia di atas 40 tahun. Pemeriksaan gula darah puasa membantu menilai:'],
+        ['ul', ['Normal: di bawah 100 mg/dL.', 'Prediabetes: 100–125 mg/dL.', 'Diabetes: 126 mg/dL atau lebih pada pemeriksaan berulang, atau HbA1c 6,5% atau lebih.']],
+        ['p', 'Prediabetes masih bisa dicegah menjadi diabetes dengan menurunkan berat badan 5–7%, berjalan cepat 150 menit seminggu, dan mengurangi gula serta karbohidrat olahan. Diagnosis tetap ditetapkan dokter.']],
+      src: 'PERKENI, WHO, American Diabetes Association.' },
+    { id: 'a4', cat: 'Mental', title: 'Stres yang perlu ditangani, bukan dipendam', rt: 3,
+      ex: 'Tanda stres berkepanjangan dan langkah kecil untuk memulihkan diri.',
+      body: [['p', 'Stres sesekali adalah hal wajar. Perhatikan bila berlangsung lebih dari dua minggu dan mengganggu pekerjaan atau hubungan, misalnya suasana hati murung terus-menerus, hilang minat, sulit tidur atau tidur berlebihan, mudah marah, sulit berkonsentrasi, atau tubuh terasa lelah tanpa sebab medis.'],
+        ['ul', ['Bicara dengan orang yang Anda percaya.', 'Jaga rutinitas tidur, makan, dan gerak badan.', 'Latih napas pelan: tarik 4 hitungan, tahan 4, hembuskan 6, ulangi 5 menit.', 'Kurangi alkohol dan kafein berlebih.', 'Batasi paparan berita dan media sosial yang membuat cemas.']],
+        ['p', 'Konseling dan layanan kesehatan jiwa tersedia di puskesmas dan rumah sakit. Bila Anda berpikir untuk menyakiti diri sendiri, segera hubungi layanan darurat 119 (ekstensi 8 untuk kesehatan jiwa) atau orang terdekat, dan jangan sendirian.']],
+      src: 'WHO (Mental health), Kemenkes RI.' },
+    { id: 'a5', cat: 'Aktivitas', title: 'Berapa banyak bergerak yang cukup', rt: 3,
+      ex: 'Anjuran WHO untuk dewasa dan cara memulai tanpa cedera.',
+      body: [['p', 'WHO menganjurkan orang dewasa melakukan aktivitas fisik intensitas sedang 150–300 menit per minggu, atau intensitas berat 75–150 menit, ditambah latihan penguat otot dua hari atau lebih per minggu. Intensitas sedang artinya napas lebih cepat tetapi Anda masih bisa bicara.'],
+        ['ul', ['Mulai dari 10 menit sehari, tambah 5 menit tiap minggu.', 'Bagi menjadi sesi pendek, misalnya jalan cepat 10 menit tiga kali sehari.', 'Berdiri dan bergerak setiap 30–60 menit bila bekerja duduk.', 'Lansia perlu menambah latihan keseimbangan tiga kali seminggu.']],
+        ['p', 'Hentikan latihan dan cari pertolongan bila muncul nyeri dada, sesak yang tidak wajar, pusing hebat, atau hampir pingsan. Bila Anda punya penyakit jantung, diabetes, atau sedang hamil, konsultasikan program latihan dengan dokter.']],
+      src: 'WHO Guidelines on Physical Activity and Sedentary Behaviour 2020.' }
+  ];
+  var artCat = 'Semua', artQ = '';
+  var cats = ['Semua'];
+  ARTS.forEach(function (a) { if (cats.indexOf(a.cat) < 0) cats.push(a.cat); });
+  function renderArts() {
+    $('#artChips').innerHTML = cats.map(function (c) { return '<button class="chip" type="button" data-c="' + c + '" aria-pressed="' + (c === artCat) + '">' + c + '</button>'; }).join('');
+    var q = artQ.toLowerCase();
+    var list = ARTS.filter(function (a) {
+      if (artCat !== 'Semua' && a.cat !== artCat) return false;
+      if (!q) return true;
+      var text = (a.title + ' ' + a.ex + ' ' + a.cat + ' ' + a.body.map(function (b) { return Array.isArray(b[1]) ? b[1].join(' ') : b[1]; }).join(' ')).toLowerCase();
+      return text.indexOf(q) >= 0;
+    });
+    $('#arts').innerHTML = list.length ? list.map(function (a) {
+      return '<button class="art" type="button" data-a="' + a.id + '"><span class="cat">' + a.cat + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.ex) + '</p><span class="rt">' + a.rt + ' menit baca</span></button>';
+    }).join('') : '<p class="empty">Tidak ada artikel yang cocok. Coba kata kunci lain.</p>';
+  }
+  $('#artChips').addEventListener('click', function (e) { var c = e.target.getAttribute('data-c'); if (c) { artCat = c; renderArts(); } });
+  $('#artQ').addEventListener('input', function () { artQ = this.value.trim(); renderArts(); });
+  renderArts();
+
+  var lastFocus = null, openEl = null;
+  function openModal(el, focusEl) {
+    lastFocus = document.activeElement; openEl = el; el.hidden = false; document.body.classList.add('lock');
+    $('.modal-card', el).scrollTop = 0; focusEl.focus();
+  }
+  function closeModal() {
+    if (!openEl) return;
+    openEl.hidden = true; openEl = null; document.body.classList.remove('lock');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function openArt(id) {
+    var a = ARTS.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    $('#mCat').textContent = a.cat + ' · ' + a.rt + ' menit baca';
+    $('#mTitle').textContent = a.title;
+    $('#mBody').innerHTML = a.body.map(function (b) {
+      return b[0] === 'ul' ? '<ul>' + b[1].map(function (li) { return '<li>' + esc(li) + '</li>'; }).join('') + '</ul>' : '<p>' + esc(b[1]) + '</p>';
+    }).join('') + '<p class="src">Acuan: ' + esc(a.src) + ' Informasi umum, bukan pengganti konsultasi dengan dokter.</p>';
+    openModal($('#modal'), $('#mClose'));
+  }
+  $('#arts').addEventListener('click', function (e) { var el = e.target.closest('.art'); if (el) openArt(el.getAttribute('data-a')); });
+  $('#mClose').addEventListener('click', closeModal);
+  $('#acClose').addEventListener('click', closeModal);
+  $('#modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  $('#acct').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (!openEl) return;
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Tab') {
+      var f = $$('button:not([disabled]), a[href], input, select, textarea', $('.modal-card', openEl));
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- Akun dan sinkronisasi ---------- */
+  var SYNC_KEYS = ['water', 'habits', 'meds', 'taken', 'appts', 'profile'];
+  var rawSet = store.set;
+  var sync = { on: false, ref: null, unsub: null, timer: null, last: 0, busy: null, dirty: false, status: 'off', at: null };
+  var ident = null, identDone = false, delArmed = false;
+  store.set = function (k, v) { rawSet(k, v); if (sync.on && SYNC_KEYS.indexOf(k) >= 0) schedulePush(); };
+
+  function syncText() {
+    if (sync.status === 'saving') return 'Menyimpan…';
+    if (sync.status === 'error') return 'Gagal menyimpan ke akun. Data tetap ada di perangkat ini.';
+    return sync.at ? 'Tersinkron pukul ' + hm(sync.at.getHours() * 60 + sync.at.getMinutes()) : 'Tersambung';
+  }
+  function setSyncStatus(s) {
+    sync.status = s; if (s === 'ok') sync.at = new Date();
+    var el = $('#acStatus'); if (el) el.textContent = syncText();
+  }
+  function bundle() {
+    var o = {};
+    SYNC_KEYS.forEach(function (k) { var v = store.get(k, null); if (v !== null) o[k] = v; });
+    function prune(m, days) {
+      if (!m) return; var cut = dkey(new Date(Date.now() - days * 864e5));
+      Object.keys(m).forEach(function (d) { if (d < cut) delete m[d]; });
+    }
+    prune(o.habits, 90); prune(o.taken, 30);
+    return o;
+  }
+  function unionById(a, b) {
+    var seen = {}, out = [];
+    (a || []).concat(b || []).forEach(function (x) { if (x && !seen[x.id]) { seen[x.id] = 1; out.push(x); } });
+    return out;
+  }
+  function unionDays(a, b) {
+    var out = {};
+    [a || {}, b || {}].forEach(function (src) {
+      Object.keys(src).forEach(function (d) {
+        var u = out[d] || []; (src[d] || []).forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); out[d] = u;
+      });
+    });
+    return out;
+  }
+  function mergeData(l, c) {
+    return {
+      profile: c.profile || l.profile,
+      water: (c.water && (!l.water || c.water.d >= l.water.d)) ? c.water : l.water,
+      habits: unionDays(l.habits, c.habits), taken: unionDays(l.taken, c.taken),
+      meds: unionById(l.meds, c.meds), appts: unionById(l.appts, c.appts)
+    };
+  }
+  function reloadState() {
+    water = store.get('water', null);
+    if (!water || water.d !== dkey()) water = { d: dkey(), s: [], w: (water && water.w) || 62 };
+    $('#wBerat').value = water.w; buildGlasses();
+    habitLog = store.get('habits', {}); renderHabits();
+    meds = store.get('meds', []); taken = store.get('taken', {}); renderMeds();
+    appts = store.get('appts', []); renderAppts(); updateSlots();
+  }
+  function clearLocal() { SYNC_KEYS.forEach(function (k) { try { localStorage.removeItem('ss-' + k); } catch (e) {} }); }
+
+  function schedulePush() { clearTimeout(sync.timer); setSyncStatus('saving'); sync.timer = setTimeout(pushNow, 1200); }
+  function pushNow() {
+    clearTimeout(sync.timer);
+    if (!sync.on || !sync.ref) return Promise.resolve();
+    if (sync.busy) { sync.dirty = true; return sync.busy; }
+    var t = Date.now(); sync.last = t;
+    sync.busy = sync.ref.set({ v: 1, updatedAt: t, data: bundle() }).then(
+      function () { setSyncStatus('ok'); },
+      function () { setSyncStatus('error'); }
+    ).then(function () { sync.busy = null; if (sync.dirty) { sync.dirty = false; return pushNow(); } });
+    return sync.busy;
+  }
+  function onCloud(snap) {
+    if (snap.metadata.hasPendingWrites || !snap.exists) return;
+    var d = snap.data(); if (!d || !(d.updatedAt > sync.last)) return;
+    sync.last = d.updatedAt;
+    var data = d.data || {};
+    SYNC_KEYS.forEach(function (k) { if (data[k] !== undefined) rawSet(k, data[k]); });
+    reloadState(); setSyncStatus('ok');
+  }
+  function subscribe() { sync.unsub = sync.ref.onSnapshot(onCloud, function () { setSyncStatus('error'); }); }
+
+  function paintLogin() {
+    var b = $('#loginBtn'); b.textContent = '';
+    if (sync.on && ident) {
+      var im = document.createElement('img'); im.src = ident.avatar; im.alt = '';
+      var s = document.createElement('span'); s.textContent = (ident.name || 'Akun').split(' ')[0];
+      b.appendChild(im); b.appendChild(s); b.setAttribute('aria-label', 'Akun saya');
+    } else { b.textContent = 'Masuk'; b.removeAttribute('aria-label'); }
+  }
+  function prefill() { if (ident && ident.name && !$('#aName').value) $('#aName').value = ident.name; }
+
+  function login() {
+    if (!ident) return Promise.resolve(false);
+    sync.ref = ident.db.doc('data/users/' + ident.id + '/health');
+    setSyncStatus('saving');
+    return sync.ref.get().then(function (snap) {
+      var loc = bundle(), cl = snap.exists ? (snap.data().data || null) : null, merged = cl ? mergeData(loc, cl) : loc;
+      SYNC_KEYS.forEach(function (k) { if (merged[k] !== undefined) rawSet(k, merged[k]); });
+      sync.on = true; rawSet('login', true);
+      reloadState(); prefill();
+      return pushNow();
+    }).then(function () {
+      if (sync.status === 'error') throw new Error('write');
+      subscribe(); paintLogin(); return true;
+    }).catch(function () {
+      sync.on = false; sync.ref = null; rawSet('login', false); setSyncStatus('off'); paintLogin();
+      toast('Tidak bisa masuk. Akun Anda mungkin hanya punya akses lihat ke halaman ini, atau koneksi bermasalah.');
+      return false;
+    });
+  }
+  function logout() {
+    pushNow().then(function () {
+      var failed = sync.status === 'error';
+      if (sync.unsub) sync.unsub(); sync.unsub = null; sync.on = false; sync.ref = null; rawSet('login', false);
+      if (!failed) clearLocal();
+      reloadState(); setSyncStatus('off'); paintLogin(); renderAcct();
+      toast(failed ? 'Anda keluar. Sebagian data belum tersimpan ke akun dan tetap di perangkat ini.' : 'Anda sudah keluar. Data dibersihkan dari perangkat ini.');
+    });
+  }
+  function wipe() {
+    var ref = sync.ref; clearTimeout(sync.timer); sync.on = false;
+    if (sync.unsub) sync.unsub(); sync.unsub = null;
+    ref.delete().then(function () {
+      sync.ref = null; rawSet('login', false); clearLocal(); reloadState(); setSyncStatus('off'); paintLogin(); renderAcct();
+      toast('Semua data akun Anda dihapus.');
+    }, function () {
+      sync.on = true; subscribe(); toast('Gagal menghapus data akun. Coba lagi.');
+    });
+  }
+
+  function renderAcct() {
+    var t = $('#acTitle'), b = $('#acBody'), h = '';
+    if (sync.on && ident) {
+      var p = store.get('profile', {});
+      t.textContent = 'Akun saya';
+      h = '<div class="acct-head"><img src="' + esc(ident.avatar) + '" alt=""><div><b>' + esc(ident.name || 'Pengguna') + '</b><div class="small" id="acStatus"></div></div></div>' +
+        '<p class="note" style="margin-top:0">Pelacak air, kebiasaan, jadwal obat, dan rencana kunjungan tersimpan di akun ini dan ikut ke perangkat lain. Pengguna lain tidak dapat membacanya.</p>' +
+        '<form id="profForm" class="acct-form" autocomplete="off"><h3 style="font-size:1.1rem;margin-top:1.2rem">Kartu kesehatan</h3><div class="fields">' +
+        '<div class="field"><label for="pBlood">Golongan darah</label><select id="pBlood">' +
+        [['', 'Belum diisi'], ['A', 'A'], ['B', 'B'], ['AB', 'AB'], ['O', 'O']].map(function (o) { return '<option value="' + o[0] + '"' + (p.blood === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="pAllergy">Alergi</label><input id="pAllergy" type="text" maxlength="120" value="' + esc(p.allergy || '') + '"></div>' +
+        '<div class="field full"><label for="pCond">Penyakit atau kondisi yang dimiliki</label><input id="pCond" type="text" maxlength="160" value="' + esc(p.cond || '') + '"></div>' +
+        '<div class="field"><label for="pEmName">Kontak darurat, nama</label><input id="pEmName" type="text" maxlength="80" value="' + esc(p.emName || '') + '"></div>' +
+        '<div class="field"><label for="pEmPhone">Kontak darurat, telepon</label><input id="pEmPhone" type="tel" maxlength="20" value="' + esc(p.emPhone || '') + '"></div>' +
+        '</div><button class="btn sm" type="submit">Simpan kartu kesehatan</button></form>' +
+        '<div class="acct-actions"><button class="btn sm ghost" type="button" data-act="logout">Keluar</button><button class="linkbtn" type="button" data-act="wipe">Hapus data akun saya</button></div>';
+    } else if (ident) {
+      t.textContent = 'Masuk';
+      h = '<p>Masuk dengan akun claude.ai Anda agar pelacak harian, jadwal obat, rencana kunjungan, dan kartu kesehatan tersimpan di akun dan tersinkron antar perangkat.</p>' +
+        '<p class="note">Data setiap akun tersimpan privat dan tidak bisa dibaca pengguna lain. Hanya orang yang diberi akses ke halaman ini oleh pemiliknya yang dapat masuk. Data yang sudah ada di perangkat ini akan digabung ke akun.</p>' +
+        '<div class="cta-row"><button class="btn" type="button" data-act="login">Masuk sebagai ' + esc(ident.name || 'akun Anda') + '</button></div>';
+    } else if (identDone) {
+      t.textContent = 'Masuk belum tersedia';
+      h = '<p>Halaman ini belum mengenali akun Anda. Buka halaman dari akun claude.ai yang punya akses, atau minta pemilik halaman membagikannya kepada Anda.</p>' +
+        '<p class="note">Tanpa masuk, semua fitur tetap berjalan dan data hanya tersimpan di peramban ini.</p>';
+    } else {
+      t.textContent = 'Masuk'; h = '<p class="small">Memeriksa akun…</p>';
+    }
+    b.innerHTML = h;
+    var st = $('#acStatus'); if (st) st.textContent = syncText();
+  }
+  $('#loginBtn').addEventListener('click', function () { renderAcct(); openModal($('#acct'), $('#acClose')); });
+  $('#acBody').addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-act'); if (!a) return;
+    if (a === 'login') { e.target.disabled = true; login().then(function (ok) { renderAcct(); if (ok) toast('Berhasil masuk'); }); }
+    if (a === 'logout') logout();
+    if (a === 'wipe') {
+      var btn = e.target;
+      if (!delArmed) {
+        delArmed = true; btn.textContent = 'Klik lagi untuk menghapus permanen';
+        setTimeout(function () { delArmed = false; btn.textContent = 'Hapus data akun saya'; }, 5000);
+      } else { delArmed = false; wipe(); }
+    }
+  });
+  $('#acBody').addEventListener('submit', function (e) {
+    if (e.target.id !== 'profForm') return;
+    e.preventDefault();
+    store.set('profile', {
+      blood: $('#pBlood').value, allergy: $('#pAllergy').value.trim(), cond: $('#pCond').value.trim(),
+      emName: $('#pEmName').value.trim(), emPhone: $('#pEmPhone').value.trim()
+    });
+    toast('Kartu kesehatan disimpan');
+  });
+
+  (function initIdent() {
+    if (!(window.claude && window.claude.use)) { identDone = true; return; }
+    Promise.all([window.claude.use('user'), window.claude.use('db')]).then(function (r) {
+      var u = r[0], d = r[1];
+      if (!u || !d) return;
+      return u.me().then(function (me) {
+        if (!me.id) return;
+        ident = { db: d, id: me.id, name: me.name || '', avatar: me.avatarUrl };
+        if (store.get('login', false)) { identDone = true; return login(); }
+      });
+    }).catch(function () {}).then(function () {
+      identDone = true; paintLogin();
+      if (openEl === $('#acct')) renderAcct();
+    });
+  })();
+
+  /* ---------- Salin kontak ---------- */
+  $$('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () { copyText($('#' + btn.getAttribute('data-copy')).textContent, btn, 'Tersalin'); });
+  });
+})();
+</script>
+</body>
+</html>
